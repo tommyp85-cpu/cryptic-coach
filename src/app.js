@@ -19,7 +19,7 @@ const view=$("#view");
 /* ---------- the course: one path, lessons and grids interleaved ---------- */
 const PATH=[
  {t:"Foundations",b:"How a clue is built, and the four friendliest tricks.",i:"anatomy anagram hidden double initials b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12"},
- {t:"The workhorses",b:"One new device at a time, each followed by a grid that uses it.",i:"charade s1 container s2 reversal s3 homophone s4 deletion alternate s5 s6 i1 i2 i3 i4 f1"},
+ {t:"The workhorses",b:"One trick at a time. Each gets a gentle grid, a regular one, then one that mixes in what you already know.",i:"charade s1a s1 s1c container s2a s2 s2c reversal s3a s3 s3c homophone s4a s4 s4c deletion s5a alternate s5b s5 s6 s7 i1 i2 i3 i4 f1"},
  {t:"Setter’s tricks",b:"Shorthand, puns, and clues that stack devices.",i:"abbrev a1 a2 a3 f2 crypticdef spooner compound f3"},
  {t:"The deep end",b:"The best disguises, then a prize puzzle.",i:"andlit deception e1 e2 e3 f4"}];
 const PZ={},CL={},LS=[];
@@ -59,6 +59,7 @@ let SAMPLE=null;P.sample.then(s=>{SAMPLE=s;document.body.classList.toggle("ai",!
 const solved=id=>!!S.solved[id],count=id=>clues(id).filter(c=>solved(c.id)).length;
 const done=id=>clues(id).length?count(id)===clues(id).length:(S.seen[id]||0)>=2;
 const nextItem=()=>ITEMS.find(i=>!done(i));
+const after=id=>{const k=ITEMS.indexOf(id);return ITEMS.slice(k+1).find(i=>!done(i))||ITEMS[k+1]};
 const href=id=>PZ[id]?"#puzzle-"+id:"#lesson-"+id,name=id=>PZ[id]?PZ[id].name:LESSONS[id].title;
 function record(c,help,shown){
  const v={h:help,r:shown?1:0};if(better(S.solved[c.id],v))S.solved[c.id]=v;
@@ -153,14 +154,14 @@ function learn(){const nx=nextItem();
  view.innerHTML='<div class="wrap pg"><h1>The course</h1><p class="mute" style="margin-top:8px">Learn a trick, then use it in a grid. Follow it in order or jump about.</p>'+PATH.map(s=>'<section class="lvl"><h2>'+s.t+'</h2><p class="mute">'+s.b+"</p>"+s.i.split(" ").map(id=>{const d=done(id),p=PZ[id],l=LESSONS[id],n=clues(id).length;
  return'<a class="pr'+(d?" d":"")+(id===nx?" nx":"")+'" href="'+href(id)+'">'+(p?mini(p):'<span class="num'+(d?" d":"")+'">'+l.num+"</span>")+"<span><h3>"+esc(name(id))+'</h3><span class="s">'+(p?(p.full?"Full-size grid, ":"Crossword, ")+n+" clues":esc(l.summary))+'</span></span><span class="stt">'+(d?"Done":count(id)?count(id)+" of "+n:"")+"</span></a>"}).join("")+"</section>").join("")+"</div>";
  const e=$(".pr.nx");if(e&&!route.back)setTimeout(()=>e.scrollIntoView({block:"center"}),0)}
-function gallery(){const nx=ITEMS.find(i=>PZ[i]&&!done(i)),G=[["Newspaper grids","Full-size and symmetrical, like the ones in the paper. The Monday needs the Foundations and Workhorses lessons; each one after that is harder.",/^f/],["Beginner","Only anagrams, hidden words, double definitions and first letters. Harder as you go.",/^b/],["Step-ups","One new device at a time.",/^s/],["Improver","All the everyday devices mixed.",/^i/],["Advanced","Shorthand and puns join in.",/^a/],["Expert","Small grids, sly clues.",/^e/]];
+function gallery(){const nx=ITEMS.find(i=>PZ[i]&&!done(i)),G=[["Newspaper grids","Full-size and symmetrical, like the ones in the paper. The Monday needs the Foundations and Workhorses lessons; each one after that is harder.",/^f/],["Beginner","Only anagrams, hidden words, double definitions and first letters. Harder as you go.",/^b/],["Step-ups","One trick at a time: gentle, regular, then mixed with what came before.",/^s/],["Improver","All the everyday devices mixed.",/^i/],["Advanced","Shorthand and puns join in.",/^a/],["Expert","Small grids, sly clues.",/^e/]];
  view.innerHTML='<div class="wrap pg"><h1>Crosswords</h1>'+G.map(g=>'<section class="lvl"><h2>'+g[0]+'</h2><p class="mute">'+g[1]+'</p><div class="gal'+(g[2].test("f")?" big":"")+'">'+PUZZLES.filter(p=>g[2].test(p.id)).map(p=>{const n=count(p.id),d=n===p.words.length;return'<a class="gp'+(d?" d":"")+(p.id===nx?" nx":"")+'" href="#puzzle-'+p.id+'"><span class="f">'+mini(p)+"</span><span><b>"+esc(p.name)+"</b><span>"+(d?"Solved":n?n+" of "+p.words.length:p.words.length+" clues")+"</span></span></a>"}).join("")+"</div></section>").join("")+"</div>"}
 function exBox(c){const el=h('<div class="ex"><p class="clue">'+mark(c,3)+"</p>"+LEG+'<div class="slot"></div><p><b>'+esc(c.answer)+".</b> "+esc(c.explain)+'</p><div class="row"><button class="btn q rp">Play it again</button>'+(canSpeak()?'<button class="btn q sp">'+I.spk+"Read it out</button>":"")+"</div></div>");
  el.mount=()=>{const s=$(".slot",el),t=theatre(c,s.clientWidth);s.replaceChildren(t);
   if("IntersectionObserver"in window){const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){t.play();o.disconnect()}},{threshold:.6});o.observe(t)}else t.play();$(".rp",el).onclick=()=>t.play()};
  const b=$(".sp",el);if(b)b.onclick=()=>say("The clue is: "+spoken(c)+" "+c.explain);return el}
 function lesson(id){const l=LESSONS[id];if(!l)return learn();if(!S.seen[id]){S.seen[id]=1;save()}
- const k=ITEMS.indexOf(id),nx=ITEMS[k+1],n=l.clues.length;
+ const nx=after(id),n=l.clues.length;
  view.innerHTML='<article class="wrap pg les st g24"><div><a class="bk" href="#learn">'+I.back+'Course</a><h1 style="margin-top:6px">'+esc(l.title)+'</h1></div><div class="prose">'+l.body.map(p=>"<p>"+p+"</p>").join("")+"</div>"
  +(l.indicators?'<section class="st g10"><h3>'+(id==="abbrev"?"Shorthand to know":"Signals to watch for")+'</h3><div class="chips">'+l.indicators.map(i=>'<span class="chip'+(/^\(/.test(i)||id==="abbrev"?" n":"")+'">'+esc(i)+"</span>").join("")+"</div></section>":"")
  +'<section class="st g10" id="exs"><h3>Watch one work</h3></section><section class="st g16" id="try"></section></article>';
@@ -326,8 +327,8 @@ function solver(o){
 /* ---------- routes ---------- */
 function route(keep){const hs=(location.hash||"#home").slice(1),y=scrollY;if(cur)cur.stop();else hush();if(keep!==1)$$(".sc").forEach(e=>e.remove());
  const m=hs.match(/^(puzzle|drill|again|lesson)-(.+)$/);let tab="home";route.v=hs;
- if(m&&m[1]==="puzzle"&&PZ[m[2]]){tab="puzzles";const p=PZ[m[2]],k=ITEMS.indexOf(p.id);solver({title:p.name,back:"#puzzles",backT:"All crosswords",words:p.words,grid:p,next:ITEMS[k+1]})}
- else if(m&&(m[1]==="drill"||m[1]==="again")&&LESSONS[m[2]]&&LESSONS[m[2]].clues.length){tab="learn";const l=LESSONS[m[2]];solver({title:l.title,back:"#lesson-"+l.id,backT:"Back to the lesson",words:l.clues,fresh:m[1]==="again",next:ITEMS[ITEMS.indexOf(l.id)+1]})}
+ if(m&&m[1]==="puzzle"&&PZ[m[2]]){tab="puzzles";const p=PZ[m[2]];solver({title:p.name,back:"#puzzles",backT:"All crosswords",words:p.words,grid:p,next:after(p.id)})}
+ else if(m&&(m[1]==="drill"||m[1]==="again")&&LESSONS[m[2]]&&LESSONS[m[2]].clues.length){tab="learn";const l=LESSONS[m[2]];solver({title:l.title,back:"#lesson-"+l.id,backT:"Back to the lesson",words:l.clues,fresh:m[1]==="again",next:after(l.id)})}
  else if(hs==="daily"){const d=dailySet(),again=S.days[today()],ids=again?d.ids:d.ids.slice(d.at||0);solver({title:"Today’s warm-up",back:"#home",words:ids.map(i=>CL[i]),fresh:true,onSolve(x){if(again)return;const i=d.ids.indexOf(x.id),t=d.ids[d.at||0];if(i>=0&&t!==x.id){d.ids.splice(i,1);d.ids.splice(d.at||0,0,x.id)}d.at=(d.at||0)+1;if(d.at>=d.ids.length)S.days[today()]=1;save()}})}
  else if(m&&m[1]==="lesson"){tab="learn";lesson(m[2])}
  else if(hs==="learn"||hs==="course"){tab="learn";learn()}
