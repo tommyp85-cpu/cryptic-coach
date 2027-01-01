@@ -1,5 +1,5 @@
 // Only this app's own caches are touched: other apps share the same github.io address.
-const CACHE="cryptic-coach-ea25df4c4f",FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-mask.png', 'fonts/newsreader.woff2', 'fonts/libre-franklin.woff2'];
+const CACHE="cryptic-coach-33d5a02804",FILES=['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-mask.png', 'fonts/newsreader.woff2', 'fonts/libre-franklin.woff2'];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("cryptic-coach-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // If another app on this address clears our saved copy, put it back next time there is signal.
